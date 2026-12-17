@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AnnaDaan - Food Donation Platform | LNCT x HCL</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+    <div class="wrap bar">
+        <div class="brand">
+            <span class="logo">&#127858;</span>
+            <div>
+                <h1>AnnaDaan</h1>
+                <p>Zero food waste &middot; every surplus meal finds a hungry stomach</p>
+            </div>
+        </div>
+        <div class="right">
+            <div id="live" class="live off" title="Real-time updates (Server-Sent Events)"><i></i><span id="live-text">Connecting...</span></div>
+            <div id="whoami" class="whoami"></div>
+        </div>
+    </div>
+    <nav class="wrap tabs">
+        <button class="tab active" data-tab="stats">&#128202; Impact</button>
+        <button class="tab" data-tab="donor">&#127860; I am a Donor</button>
+        <button class="tab" data-tab="ngo">&#129309; I am an NGO</button>
+        <button class="tab" data-tab="how">&#128161; How it works</button>
+    </nav>
+</header>
+
+<main class="wrap">
+    <!-- ================= IMPACT ================= -->
+    <section id="tab-stats" class="tabpane">
+        <div class="hero">
+            <div>
+                <div class="hero-label">Servings of food rescued &amp; delivered</div>
+                <div class="hero-num" id="hero-num">0</div>
+                <div class="hero-sub" id="hero-sub"></div>
+            </div>
+            <div class="hero-side">
+                <div><b id="hs-donors">0</b><span>donors</span></div>
+                <div><b id="hs-ngos">0</b><span>NGOs</span></div>
+                <div><b id="hs-total">0</b><span>donations</span></div>
+            </div>
+        </div>
+
+        <div id="stat-tiles" class="tiles"></div>
+
+        <div class="grid2">
+            <div class="card">
+                <h2>Where do donations stand?</h2>
+                <div id="status-bar" class="stackbar"></div>
+                <div id="status-legend" class="legend"></div>
+            </div>
+            <div class="card">
+                <h2>&#127942; Leaderboard</h2>
+                <div class="grid2 inner">
+                    <div><h3>Top donors</h3><ol id="top-donors" class="rank"></ol></div>
+                    <div><h3>Top NGOs</h3><ol id="top-ngos" class="rank"></ol></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="row between">
+                <h2>All donations</h2>
+                <div class="row">
+                    <select id="status-filter" aria-label="Filter by status">
+                        <option value="">All statuses</option><option>AVAILABLE</option><option>REQUESTED</option>
+                        <option>ACCEPTED</option><option>COLLECTED</option>
+                    </select>
+                    <button id="refresh-stats" class="btn small">Refresh</button>
+                </div>
+            </div>
+            <div id="all-donations" class="tablewrap"></div>
+        </div>
+    </section>
+
+    <!-- ================= DONOR ================= -->
+    <section id="tab-donor" class="tabpane" hidden>
+        <div class="card auth" id="donor-auth">
+            <div class="two-col">
+                <form id="donor-login">
+                    <h2>Donor login</h2>
+                    <label>Email <input name="email" type="email" required></label>
+                    <label>Password <input name="password" type="password" required></label>
+                    <button class="btn primary">Log in</button>
+                </form>
+                <form id="donor-register">
+                    <h2>New donor? Register</h2>
+                    <label>Restaurant / hostel / hotel name <input name="name" required></label>
+                    <div class="row">
+                        <label>Type
+                            <select name="donorType" required>
+                                <option value="RESTAURANT">Restaurant</option><option value="HOSTEL">Hostel</option>
+                                <option value="HOTEL">Hotel</option><option value="EVENT_ORGANIZER">Event organizer</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </label>
+                        <label>Phone (10 digits) <input name="phone" required pattern="[0-9]{10}"></label>
+                    </div>
+                    <div class="row">
+                        <label>Email <input name="email" type="email" required></label>
+                        <label>Password (min 6) <input name="password" type="password" minlength="6" required></label>
+                    </div>
+                    <label>Address <input name="address" required></label>
+                    <button class="btn primary">Register &amp; log in</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="donor-panel" hidden>
+            <div class="card">
+                <h2>&#10133; Post surplus food</h2>
+                <form id="donation-form">
+                    <div class="row">
+                        <label>Food type <input name="foodType" required placeholder="Cooked meals, bakery, fruits..."></label>
+                        <label>Quantity (servings) <input name="quantity" type="number" min="1" required></label>
+                    </div>
+                    <label>Description <input name="description" maxlength="500" placeholder="What is in it? Packed? Veg / non-veg?"></label>
+                    <div class="row">
+                        <label>Pickup location <input name="pickupLocation" required></label>
+                        <label>Use before (expiry) <input name="expiryTime" type="datetime-local" required></label>
+                    </div>
+                    <button class="btn primary">Post donation</button>
+                </form>
+            </div>
+            <div class="row between"><h2 class="plain">My donations</h2><button id="refresh-mine" class="btn small">Refresh</button></div>
+            <div id="my-donations"></div>
+        </div>
+    </section>
+
+    <!-- ================= NGO ================= -->
+    <section id="tab-ngo" class="tabpane" hidden>
+        <div class="card auth" id="ngo-auth">
+            <div class="two-col">
+                <form id="ngo-login">
+                    <h2>NGO login</h2>
+                    <label>Email <input name="email" type="email" required></label>
+                    <label>Password <input name="password" type="password" required></label>
+                    <button class="btn primary">Log in</button>
+                </form>
+                <form id="ngo-register">
+                    <h2>Register your NGO</h2>
+                    <label>NGO name <input name="name" required></label>
+                    <div class="row">
+                        <label>Registration no. <input name="registrationNumber" required></label>
+                        <label>Phone (10 digits) <input name="phone" required pattern="[0-9]{10}"></label>
+                    </div>
+                    <div class="row">
+                        <label>Email <input name="email" type="email" required></label>
+                        <label>Password (min 6) <input name="password" type="password" minlength="6" required></label>
+                    </div>
+                    <label>Address <input name="address" required></label>
+                    <button class="btn primary">Register &amp; log in</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="ngo-panel" hidden>
+            <div class="card">
+                <div class="row between">
+                    <h2>Food waiting for collection</h2>
+                    <div class="row">
+                        <input id="food-search" type="search" placeholder="Search food, place or donor...">
+                        <button id="refresh-available" class="btn small">Refresh</button>
+                    </div>
+                </div>
+                <div id="available"></div>
+            </div>
+            <div class="card">
+                <h2>My collection requests</h2>
+                <div id="my-requests" class="tablewrap"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section id="tab-how" class="tabpane" hidden>
+        <div class="card">
+            <h2>The life of one donation</h2>
+            <div class="flow">
+                <div class="step"><div class="ic">&#127858;</div><b>1. Donor posts food</b><span>quantity, type, pickup place, expiry time</span><em>AVAILABLE</em></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><div class="ic">&#129309;</div><b>2. NGOs request it</b><span>several NGOs can ask at the same time</span><em>REQUESTED</em></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><div class="ic">&#9989;</div><b>3. Donor accepts one</b><span>others are rejected automatically</span><em>ACCEPTED</em></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><div class="ic">&#128666;</div><b>4. NGO collects</b><span>donor confirms pickup</span><em>COLLECTED</em></div>
+            </div>
+            <p class="hint">If the donor rejects every request the food becomes <b>AVAILABLE</b> again. Expired food disappears from the list automatically.</p>
+        </div>
+
+        <div class="card">
+            <h2>How the application is built</h2>
+            <div class="layers">
+                <div class="layer l1"><b>Browser</b><span>Thymeleaf page + JavaScript (fetch)</span></div>
+                <div class="layer l2"><b>Spring Security</b><span>login, BCrypt, session, DONOR / NGO roles</span></div>
+                <div class="layer l3"><b>@RestController</b><span>URLs, JSON in / out, input validation</span></div>
+                <div class="layer l4"><b>@Service</b><span>business rules: status flow, ownership, expiry</span></div>
+                <div class="layer l5"><b>@Repository (Spring Data JPA)</b><span>Hibernate turns objects into SQL</span></div>
+                <div class="layer l6"><b>MySQL</b><span>donors &middot; ngos &middot; donations &middot; collection_requests</span></div>
+            </div>
+            <p class="hint">Spring creates the objects and injects them with <code>@Autowired</code> (IoC / Dependency Injection): controller &rarr; service &rarr; repository.</p>
+        </div>
+
+        <div class="grid2">
+            <div class="card">
+                <h2>Rules the system enforces</h2>
+                <ul class="checks">
+                    <li>Passwords are stored as BCrypt hashes, never as text</li>
+                    <li>Only a DONOR can post food, only an NGO can request it</li>
+                    <li>Only the owner donor can accept, reject or collect</li>
+                    <li>Status cannot skip a step (e.g. AVAILABLE &rarr; COLLECTED)</li>
+                    <li>Expired food cannot be requested or accepted</li>
+                    <li>The donation row is locked while its status changes</li>
+                    <li>Phone numbers are shared only after the donor accepts</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h2>REST APIs</h2>
+                <table class="api">
+                    <tr><td><i class="m post">POST</i></td><td>/api/donors &middot; /api/ngos</td></tr>
+                    <tr><td><i class="m post">POST</i></td><td>/api/auth/login</td></tr>
+                    <tr><td><i class="m post">POST</i></td><td>/api/donations</td></tr>
+                    <tr><td><i class="m get">GET</i></td><td>/api/donations/available</td></tr>
+                    <tr><td><i class="m post">POST</i></td><td>/api/donations/{id}/request</td></tr>
+                    <tr><td><i class="m put">PUT</i></td><td>/api/donations/{id}/status</td></tr>
+                    <tr><td><i class="m get">GET</i></td><td>/api/donations/statistics</td></tr>
+                    <tr><td><i class="m get">GET</i></td><td>/api/donations/leaderboard</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<footer>LNCT Group of Colleges &middot; HCL Training Mini Hackathon 2026 &middot; Problem Statement 4</footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
