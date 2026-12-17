@@ -202,4 +202,12 @@ food -> 400, no login -> 401, wrong password -> 401, wrong role -> 403). Test sc
 
 ## Team
 
-Team name and members: _fill in before submission_
+**Team 7**
+
+| Member | Part |
+|---|---|
+| Arth Jain | Project setup and database (schema, entities, repositories) |
+| Vransh Sharma | Services and business rules |
+| Nikhil Ughade | REST controllers, validation and Postman collection |
+| Adivya Singh Thakur | Spring Security login and real-time updates |
+| Soumya Raghuwanshi | Front end, documentation and presentation |
